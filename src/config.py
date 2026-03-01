@@ -9,7 +9,7 @@ import json
 from typing import Dict, Any
 
 class Config:
-    """配置管理类"""
+    """Configuration management class"""
     
     def __init__(self):
         self.config_path = os.path.expanduser("~/.openclaw/duckduckgo_config.json")
@@ -25,35 +25,33 @@ class Config:
         self.config = self.load_config()
     
     def load_config(self) -> Dict[str, Any]:
-        """加载配置文件"""
+        """Load configuration from file"""
         if os.path.exists(self.config_path):
             try:
                 with open(self.config_path, 'r', encoding='utf-8') as f:
                     user_config = json.load(f)
-                    # 合并默认配置和用户配置
                     config = self.default_config.copy()
                     config.update(user_config)
                     return config
             except Exception as e:
-                print(f"警告: 加载配置文件失败，使用默认配置: {e}")
+                print(f"Warning: Failed to load config, using defaults: {e}")
                 return self.default_config
         else:
-            # 创建默认配置文件
             self.save_config(self.default_config)
             return self.default_config
     
     def save_config(self, config: Dict[str, Any]) -> None:
-        """保存配置文件"""
+        """Save configuration to file"""
         try:
             os.makedirs(os.path.dirname(self.config_path), exist_ok=True)
             with open(self.config_path, 'w', encoding='utf-8') as f:
                 json.dump(config, f, ensure_ascii=False, indent=2)
         except Exception as e:
-            print(f"警告: 保存配置文件失败: {e}")
+            print(f"Warning: Failed to save config: {e}")
     
     def get(self, key: str, default=None):
-        """获取配置值"""
+        """Get configuration value"""
         return self.config.get(key, default)
 
-# 全局配置实例
+# Global config instance
 config = Config()

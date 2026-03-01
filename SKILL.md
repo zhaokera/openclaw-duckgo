@@ -1,90 +1,165 @@
 # Skill: openclaw-duckgo
 
 ## 描述
-集成 DuckDuckGo 搜索功能，让 OpenClaw 具有联网搜索能力。支持网页搜索、新闻搜索、图片搜索、视频搜索等多种搜索类型，并提供投资分析专用功能。
+集成 DuckDuckGo 搜索功能，让 OpenClaw 具有联网搜索能力。可以搜索最新资讯、资料、代码示例、新闻等任何网络内容。
 
 ## 权限
 - bash
 - web_fetch  
 - web_search
-- read
-- write
 
-## 功能增强
+## 功能
 
-### 🚀 核心功能
-- **智能网页搜索** - 支持多语言、时间范围、地区限制
-- **实时新闻搜索** - 获取最新财经和科技新闻
-- **多媒体搜索** - 图片、视频内容检索
-- **投资专用搜索** - A股、港股、美股相关信息
-- **安全内容过滤** - 自动过滤不安全内容
+### 1. 网页搜索 (text)
+使用 DuckDuckGo 搜索网页内容，获取最新资讯和信息。
 
-### ⚡ 性能优化
-- **智能缓存** - 避免重复搜索相同内容
-- **异步处理** - 提高搜索响应速度
-- **错误重试** - 网络不稳定时自动重试
-- **结果摘要** - 自动为长内容生成简洁摘要
+### 2. 实时资讯 (news)
+获取最新新闻、热点话题、实时事件进展。
 
-### 🔧 高级配置
-- **配置文件支持** - 可自定义搜索参数
-- **虚拟环境管理** - 自动处理依赖环境
-- **详细日志** - 完整的操作日志记录
-- **JSON 标准输出** - 统一的 API 响应格式
+### 3. 图片搜索 (images)
+搜索高质量图片和视觉内容。
+
+### 4. 视频搜索 (videos)  
+搜索教学视频、演示和其他视频内容。
+
+### 5. 资料查询
+查询任何你想知道的信息，如历史知识、科学常识、人物介绍等。
+
+### 6. 网站内容检索
+搜索特定网站的内容（通过 site: 参数）。
+
+## 配置说明
+
+### 依赖安装
+```bash
+pip install ddgs
+```
+
+### 配置文件
+技能会自动创建配置文件 `~/.openclaw/duckduckgo_config.json`，支持以下配置：
+```json
+{
+  "max_results": 10,
+  "timeout": 30,
+  "retries": 3,
+  "language": "zh-CN",
+  "region": "cn"
+}
+```
 
 ## 使用示例
 
-```bash
-# 基础网页搜索
-python main.py "A股投资策略 2024" --max_results 10
+### 基本网页搜索
+```
+skill: openclaw-duckgo
+action: search
+query: 最新AI技术趋势 2024
+limit: 10
+```
 
-# 新闻搜索（最近7天）
-python main.py "科技新闻" --search_type news --time_range week
+### 新闻搜索
+```
+skill: openclaw-duckgo  
+action: news
+query: 科技新闻
+limit: 5
+```
 
-# 图片搜索
-python main.py "股票走势图" --search_type images
+### 图片搜索
+```
+skill: openclaw-duckgo
+action: images
+query: 风景照片
+limit: 10
+```
 
-# 投资专用搜索
-python main.py "贵州茅台 财务分析" --category investment
+### 视频搜索
+```
+skill: openclaw-duckgo
+action: videos
+query: Python 教程
+limit: 5
+```
 
-# 多语言搜索
-python main.py "AI stocks" --language en --region US
+### 多语言搜索
+```
+skill: openclaw-duckgo
+action: search
+query: machine learning tutorial
+language: en
+limit: 10
 ```
 
 ## 输出格式
 
-标准 JSON 格式，包含完整的元数据和结构化结果：
+### 统一 JSON 格式
+所有搜索类型都返回统一的 JSON 格式：
 
 ```json
 {
   "query": "搜索关键词",
-  "search_type": "搜索类型",
-  "results": [...],
-  "metadata": {
-    "total": 10,
-    "time": "2024-03-01 21:45:00",
-    "language": "zh",
-    "region": "CN",
-    "cache_hit": false
-  }
+  "search_type": "text|news|images|videos",
+  "results": [
+    {
+      // 根据搜索类型不同，字段略有差异
+      "title": "结果标题",
+      "url": "结果链接",
+      "snippet": "结果摘要",
+      // news 特有字段: source, time, summary
+      // images 特有字段: thumbnail, width, height  
+      // videos 特有字段: duration, platform
+    }
+  ],
+  "total": 10,
+  "time": "2026-03-01 21:48:00"
 }
 ```
 
-## 依赖要求
-- Python 3.8+
-- ddgs >= 9.0.0
-- asyncio
-- json
+## 高级特性
 
-## 安装说明
-```bash
-pip install -r requirements.txt
-```
+### 1. 自动重试机制
+- 搜索失败时自动重试最多 3 次
+- 指数退避策略避免被封禁
 
-## 投资分析集成
-此技能已针对投资分析场景进行优化，可与 stock-analyzer 和 finance-news 技能无缝集成，提供实时市场信息和投资洞察。
+### 2. 超时控制
+- 默认 30 秒超时
+- 可在配置文件中调整
+
+### 3. 错误处理
+- 完善的异常捕获
+- 返回结构化错误信息
+
+### 4. 配置灵活
+- 支持运行时参数覆盖
+- 配置文件持久化设置
+
+## 注意事项
+
+1. **搜索延迟**: 搜索结果实时获取，可能需要几秒钟时间
+2. **结果数量**: 建议每次搜索不超过 20 个结果，避免响应过长  
+3. **关键词优化**: 使用更具体的关键词可以获得更准确的结果
+4. **网站限制**: 可以使用 `site:` 参数限定搜索特定网站
+5. **语言支持**: 支持多语言搜索，默认中文
+
+## 更新日志
+
+### v2.0.0 (2026-03-01)
+- **重构架构**: 模块化设计，分离搜索逻辑和配置管理
+- **增强功能**: 支持新闻、图片、视频搜索
+- **改进稳定性**: 添加重试机制和超时控制
+- **统一输出**: 所有搜索类型返回标准 JSON 格式
+- **配置支持**: 支持配置文件和运行时参数
+
+### v1.0.0 (2024-01-15)
+- 初始版本发布
+- 实现基础网页搜索功能
 
 ## 许可证
 MIT License
 
 ## 作者
-zhaokera & yy (OpenClaw Assistant)
+zhaokera
+
+## 相关链接
+- [DuckDuckGo 搜索](https://duckduckgo.com/)
+- [ddgs Python 包](https://pypi.org/project/ddgs/)

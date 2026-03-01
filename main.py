@@ -7,11 +7,16 @@ Enhanced with better error handling, multiple search types, and configuration su
 
 import sys
 import json
-import asyncio
+from datetime import datetime
 from src.search import DuckDuckGoSearch
+from src.config import Config
 
-async def main_async():
-    """Async main function"""
+def get_current_time():
+    """Get current time as string"""
+    return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+def main():
+    """Main entry point for the skill"""
     if len(sys.argv) < 2:
         print("Usage: python main.py <query> [max_results] [search_type] [language]")
         print("Search types: text, news, images, videos")
@@ -22,19 +27,24 @@ async def main_async():
     search_type = sys.argv[3] if len(sys.argv) > 3 else "text"
     language = sys.argv[4] if len(sys.argv) > 4 else "zh"
     
+    # Load configuration
+    config = Config()
+    
     # Initialize searcher
-    searcher = DuckDuckGoSearch()
+    searcher = DuckDuckGoSearch(
+        timeout=config.get('timeout', 30)
+    )
     
     try:
         # Perform search based on type
         if search_type == "news":
-            results = await searcher.news_search(query, max_results)
+            results = searcher.news_search(query, max_results)
         elif search_type == "images":
-            results = await searcher.images_search(query, max_results)
+            results = searcher.images_search(query, max_results)
         elif search_type == "videos":
-            results = await searcher.videos_search(query, max_results)
+            results = searcher.videos_search(query, max_results)
         else:
-            results = await searcher.text_search(query, max_results, language=language)
+            results = searcher.text_search(query, max_results, language=language)
         
         # Format and output results
         formatted_results = searcher.format_results(query, results, search_type)
@@ -45,14 +55,10 @@ async def main_async():
             "error": str(e),
             "query": query,
             "search_type": search_type,
-            "time": searcher.get_current_time()
+            "time": get_current_time()
         }
         print(json.dumps(error_response, ensure_ascii=False, indent=2))
         sys.exit(1)
-
-def main():
-    """Main entry point"""
-    asyncio.run(main_async())
 
 if __name__ == "__main__":
     main()

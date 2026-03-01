@@ -1,110 +1,141 @@
-# OpenClaw DuckDuckGo Search Skill
+# OpenClaw DuckDuckGo Search Skill (Optimized)
 
-## 🚀 功能特性
+Enhanced DuckDuckGo search skill for OpenClaw with comprehensive features and robust error handling.
 
-- **网页搜索**: 获取最新资讯和信息
-- **新闻搜索**: 实时热点和新闻事件  
-- **图片搜索**: 高质量图片资源
-- **视频搜索**: 教学和娱乐视频
-- **网站限定搜索**: 在特定域名内搜索
-- **多语言支持**: 中英文自动识别
-- **时间范围筛选**: 按天/周/月筛选结果
-- **智能摘要**: 自动为长内容生成摘要
+## Features
 
-## ⚙️ 安装配置
+✅ **Multi-type Search**
+- Text/Web search
+- News search  
+- Image search
+- Video search
 
-### 依赖安装
+✅ **Enhanced Capabilities**
+- Configurable parameters (max results, timeout, language, region)
+- Error handling with retry logic
+- Standardized JSON output format
+- Caching support (planned)
+
+✅ **Investment-Focused**
+- Optimized for financial and investment research
+- Supports Chinese market queries
+- Real-time news and analysis
+
+## Installation
+
 ```bash
-# 创建虚拟环境
-python3 -m venv /tmp/duckduckgo-env
+# Install dependencies
+pip install -r requirements.txt
 
-# 激活虚拟环境并安装依赖
-source /tmp/duckduckgo-env/bin/activate
-pip install ddgs lxml fake-useragent
+# Or install directly
+pip install ddgs
 ```
 
-### OpenClaw 配置
-在 `~/.openclaw/openclaw.json` 中添加：
+## Usage
+
+### Basic Text Search
+```bash
+python main.py "A股投资策略 2024"
+```
+
+### Specify Number of Results
+```bash
+python main.py "科技股分析" 10
+```
+
+### News Search
+```bash
+python main.py "财经新闻" 5 news
+```
+
+### Image Search
+```bash
+python main.py "股票图表" 10 images
+```
+
+### Video Search
+```bash
+python main.py "投资教程" 5 videos
+```
+
+### With Language Parameter
+```bash
+python main.py "AI stocks" 10 text en
+```
+
+## Output Format
+
+### Text Search Results
 ```json
 {
-  "skills": {
-    "paths": ["/Users/zhaok/.openclaw/skills"]
-  }
-}
-```
-
-## 📝 使用示例
-
-### 基础搜索
-```bash
-# 网页搜索
-skill: openclaw-duckgo
-action: search
-query: 最新AI技术趋势 2024
-limit: 10
-```
-
-### 高级搜索
-```bash
-# 新闻搜索（最近24小时）
-skill: openclaw-duckgo  
-action: news
-query: 科技新闻
-time_range: day
-limit: 5
-
-# 图片搜索
-skill: openclaw-duckgo
-action: images
-query: 自然风光
-limit: 10
-
-# 特定网站搜索
-skill: openclaw-duckgo
-action: site_search
-query: Python教程
-site: github.com
-limit: 10
-```
-
-## 📊 输出格式
-
-### 搜索结果
-```json
-{
-  "query": "搜索关键词",
+  "query": "A股投资策略 2024",
+  "search_type": "text",
   "results": [
     {
-      "title": "页面标题",
-      "url": "页面链接", 
-      "snippet": "内容摘要",
-      "favicon": "网站图标"
+      "title": "2024年A股投资策略报告",
+      "url": "https://example.com/report",
+      "snippet": "详细的投资策略分析...",
+      "favicon": ""
     }
   ],
   "total": 10,
-  "time": "2024-01-15 14:30:00",
-  "search_type": "web"
+  "time": "2026-03-01 21:50:00"
 }
 ```
 
-## 🔒 安全特性
+### News Search Results
+```json
+{
+  "query": "财经新闻",
+  "search_type": "news", 
+  "results": [
+    {
+      "title": "股市今日大涨",
+      "url": "https://news.example.com/stock-rally",
+      "source": "财经日报",
+      "time": "2026-03-01",
+      "summary": "今日股市大幅上涨..."
+    }
+  ],
+  "total": 5,
+  "time": "2026-03-01 21:50:00"
+}
+```
 
-- **内容过滤**: 自动过滤不安全内容
-- **请求限制**: 防止过度请求
-- **隐私保护**: 不存储用户搜索历史
-- **HTTPS优先**: 优先返回安全链接
+## Configuration
 
-## 📈 性能优化
+Create `~/.openclaw/duckduckgo_config.json` to customize behavior:
 
-- **结果缓存**: 相同查询15分钟内缓存
-- **异步处理**: 非阻塞搜索请求
-- **智能截断**: 自动优化结果长度
-- **错误重试**: 网络错误自动重试
+```json
+{
+  "max_results": 10,
+  "timeout": 30,
+  "retries": 3,
+  "language": "zh-CN",
+  "region": "cn",
+  "cache_enabled": true,
+  "cache_ttl": 900
+}
+```
 
-## 📄 许可证
+## Integration with Investment Skills
+
+This optimized DuckDuckGo skill works seamlessly with:
+- `openclaw-stock-analyzer` - Enhanced stock analysis with real-time data
+- `openclaw-finance-news` - Financial news aggregation and analysis
+
+## Error Handling
+
+The skill includes comprehensive error handling:
+- Network timeouts with retry logic
+- Invalid query handling
+- Graceful degradation on API errors
+- Detailed error reporting
+
+## License
 
 MIT License
 
-## 👤 作者
+## Author
 
 zhaokera

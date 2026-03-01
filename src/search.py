@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-DuckDuckGo Search Core Module
-Provides comprehensive search capabilities with proper error handling and configuration.
+DuckDuckGo Search Core Module - Optimized Version
+Provides comprehensive search capabilities with proper error handling.
 """
 
-import asyncio
 import json
 import logging
 from datetime import datetime
@@ -19,25 +18,13 @@ logger = logging.getLogger(__name__)
 class DuckDuckGoSearch:
     """Enhanced DuckDuckGo search with multiple search types and robust error handling."""
     
-    def __init__(self, timeout: int = 30, retries: int = 3):
+    def __init__(self, timeout: int = 30):
         self.timeout = timeout
-        self.retries = retries
-        self.ddgs = DDGS()
+        self.ddgs = DDGS(timeout=timeout)
         
-    def _safe_search(self, search_func, *args, **kwargs):
-        """Safely execute search with retry logic."""
-        for attempt in range(self.retries):
-            try:
-                result = search_func(*args, **kwargs)
-                return list(result) if result else []
-            except Exception as e:
-                logger.error(f"Search error (attempt {attempt + 1}/{self.retries}): {e}")
-                if attempt == self.retries - 1:
-                    raise
-                import time
-                time.sleep(1 * (attempt + 1))  # Exponential backoff
-        
-        return []
+    def get_current_time(self) -> str:
+        """获取当前时间字符串"""
+        return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     
     def text_search(self, 
                    query: str, 
@@ -45,48 +32,60 @@ class DuckDuckGoSearch:
                    region: Optional[str] = None,
                    language: Optional[str] = None) -> List[Dict[str, Any]]:
         """Perform text/web search."""
-        results = self._safe_search(
-            self.ddgs.text,
-            query,
-            max_results=max_results,
-            region=region,
-            lang=language
-        )
-        return results or []
+        try:
+            results = self.ddgs.text(
+                query=query,
+                max_results=max_results,
+                region=region,
+                language=language
+            )
+            return list(results) if results else []
+        except Exception as e:
+            logger.error(f"Text search error: {e}")
+            return []
     
     def news_search(self, 
                    query: str, 
                    max_results: int = 10,
                    time_range: Optional[str] = None) -> List[Dict[str, Any]]:
         """Perform news search."""
-        results = self._safe_search(
-            self.ddgs.news,
-            query,
-            max_results=max_results
-        )
-        return results or []
+        try:
+            results = self.ddgs.news(
+                keywords=query,
+                max_results=max_results
+            )
+            return list(results) if results else []
+        except Exception as e:
+            logger.error(f"News search error: {e}")
+            return []
     
     def images_search(self, 
                      query: str, 
                      max_results: int = 10) -> List[Dict[str, Any]]:
         """Perform image search."""
-        results = self._safe_search(
-            self.ddgs.images,
-            query,
-            max_results=max_results
-        )
-        return results or []
+        try:
+            results = self.ddgs.images(
+                keywords=query,
+                max_results=max_results
+            )
+            return list(results) if results else []
+        except Exception as e:
+            logger.error(f"Images search error: {e}")
+            return []
     
     def videos_search(self, 
                      query: str, 
                      max_results: int = 10) -> List[Dict[str, Any]]:
         """Perform video search."""
-        results = self._safe_search(
-            self.ddgs.videos,
-            query,
-            max_results=max_results
-        )
-        return results or []
+        try:
+            results = self.ddgs.videos(
+                keywords=query,
+                max_results=max_results
+            )
+            return list(results) if results else []
+        except Exception as e:
+            logger.error(f"Videos search error: {e}")
+            return []
     
     def format_results(self, 
                       query: str, 
@@ -95,7 +94,7 @@ class DuckDuckGoSearch:
         """Format search results into standard JSON structure."""
         
         formatted_results = []
-        current_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        current_time = self.get_current_time()
         
         for result in results:
             if search_type == "text":

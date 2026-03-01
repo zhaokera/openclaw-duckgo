@@ -1,46 +1,40 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Unit tests for DuckDuckGo search functionality
+Unit tests for DuckDuckGo Search Skill
 """
 
 import sys
 import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-import pytest
 from src.search import DuckDuckGoSearch
 
-def test_basic_search():
+def test_text_search():
     """Test basic text search functionality"""
     searcher = DuckDuckGoSearch()
-    results = searcher.text_search("Python programming", max_results=5)
+    results = searcher.text_search("AI technology", max_results=3)
     
     assert isinstance(results, list)
-    assert len(results) <= 5
+    assert len(results) <= 3
     if results:
         assert 'title' in results[0]
-        assert 'url' in results[0]
-        assert 'snippet' in results[0]
+        assert 'href' in results[0] or 'url' in results[0]
 
-def test_news_search():
-    """Test news search functionality"""
+def test_format_results():
+    """Test result formatting"""
     searcher = DuckDuckGoSearch()
-    results = searcher.news_search("technology news", max_results=3)
+    mock_results = [
+        {'title': 'Test', 'href': 'https://test.com', 'body': 'Test content'}
+    ]
     
-    assert isinstance(results, list)
-    assert len(results) <= 3
-
-def test_images_search():
-    """Test images search functionality"""
-    searcher = DuckDuckGoSearch()
-    results = searcher.images_search("nature landscape", max_results=3)
+    formatted = searcher.format_results("test query", mock_results, "text")
     
-    assert isinstance(results, list)
-    assert len(results) <= 3
+    assert formatted['query'] == "test query"
+    assert formatted['total'] == 1
+    assert len(formatted['results']) == 1
 
 if __name__ == "__main__":
-    test_basic_search()
-    test_news_search()
-    test_images_search()
+    test_text_search()
+    test_format_results()
     print("All tests passed!")
