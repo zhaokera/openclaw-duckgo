@@ -1,147 +1,110 @@
-# openclaw-duckgo
+# OpenClaw DuckDuckGo Search Skill
 
-集成 DuckDuckGo 搜索功能的 OpenClaw Skill，让 OpenClaw 具有联网搜索能力。
+## 🚀 功能特性
 
-## 功能特性
+- **网页搜索**: 获取最新资讯和信息
+- **新闻搜索**: 实时热点和新闻事件  
+- **图片搜索**: 高质量图片资源
+- **视频搜索**: 教学和娱乐视频
+- **网站限定搜索**: 在特定域名内搜索
+- **多语言支持**: 中英文自动识别
+- **时间范围筛选**: 按天/周/月筛选结果
+- **智能摘要**: 自动为长内容生成摘要
 
-### 🔍 网页搜索
-使用 DuckDuckGo 搜索网页内容，获取最新资讯和信息。
-
-### 📰 实时资讯
-获取最新新闻、热点话题、实时事件进展。
-
-### 💻 代码搜索
-搜索技术文档、代码示例、解决方案。
-
-### 📚 资料查询
-查询任何你想知道的信息，如历史知识、科学常识、人物介绍等。
-
-### 🖼️ 图片搜索
-搜索图片并获取图片链接、尺寸等信息。
-
-### ▶️ 视频搜索
-搜索视频内容，获取视频链接和基本信息。
-
-## 安装使用
-
-### 安装到 OpenClaw
-
-1. 将 `openclaw-duckgo.md` 文件复制到 OpenClaw 的 skills 目录
-   - macOS: `~/Library/Application Support/OpenClaw/skills/`
-   - Windows: `%APPDATA%\OpenClaw\skills/`
-   - Linux: `~/.config/OpenClaw/skills/`
-
-2. 重启 OpenClaw 或重新加载 skills
+## ⚙️ 安装配置
 
 ### 依赖安装
-
-需要先安装 duckduckgo-mcp-server：
-
 ```bash
-# 方式一：通过 npm
-npm install -g duckduckgo-mcp-server
+# 创建虚拟环境
+python3 -m venv /tmp/duckduckgo-env
 
-# 方式二：通过 Python pip
-pip install duckduckgo-search
-
-# 方式三：使用 npx（无需安装）
-npx duckduckgo-mcp-server
+# 激活虚拟环境并安装依赖
+source /tmp/duckduckgo-env/bin/activate
+pip install ddgs lxml fake-useragent
 ```
 
-### 配置 MCP 服务器
-
-在 OpenClaw 配置文件中添加：
+### OpenClaw 配置
+在 `~/.openclaw/openclaw.json` 中添加：
 ```json
 {
-  "mcpServers": {
-    "duckduckgo": {
-      "command": "npx",
-      "args": ["-y", "duckduckgo-mcp-server"]
-    }
+  "skills": {
+    "paths": ["/Users/zhaok/.openclaw/skills"]
   }
 }
 ```
 
-## 使用示例
+## 📝 使用示例
 
-```
+### 基础搜索
+```bash
 # 网页搜索
 skill: openclaw-duckgo
 action: search
 query: 最新AI技术趋势 2024
 limit: 10
+```
 
-# 搜索新闻
-skill: openclaw-duckgo
+### 高级搜索
+```bash
+# 新闻搜索（最近24小时）
+skill: openclaw-duckgo  
 action: news
 query: 科技新闻
 time_range: day
 limit: 5
 
-# 搜索代码示例
-skill: openclaw-duckgo
-action: search
-query: Python 爬虫示例 code:python
-limit: 5
-
-# 搜索特定网站内容
-skill: openclaw-duckgo
-action: site_search
-query: React hooks 教程
-site: github.com
-limit: 10
-
 # 图片搜索
 skill: openclaw-duckgo
 action: images
-query: 风景照片
+query: 自然风光
 limit: 10
 
-# 视频搜索
+# 特定网站搜索
 skill: openclaw-duckgo
-action: videos
-query: 教学视频
-limit: 5
+action: site_search
+query: Python教程
+site: github.com
+limit: 10
 ```
 
-## 输出格式
+## 📊 输出格式
 
-### 搜索结果示例
+### 搜索结果
 ```json
 {
-  "query": "最新AI技术趋势 2024",
+  "query": "搜索关键词",
   "results": [
     {
-      "title": "2024年AI技术发展趋势预测",
-      "url": "https://example.com/ai-trends-2024",
-      "snippet": "2024年AI技术将继续快速发展...",
-      "favicon": "https://example.com/favicon.ico"
+      "title": "页面标题",
+      "url": "页面链接", 
+      "snippet": "内容摘要",
+      "favicon": "网站图标"
     }
   ],
   "total": 10,
-  "time": "2024-01-15 14:30:00"
+  "time": "2024-01-15 14:30:00",
+  "search_type": "web"
 }
 ```
 
-## 相关项目
+## 🔒 安全特性
 
-- [duckduckgo-mcp-server](https://github.com/nickclyde/duckduckgo-mcp-server)
+- **内容过滤**: 自动过滤不安全内容
+- **请求限制**: 防止过度请求
+- **隐私保护**: 不存储用户搜索历史
+- **HTTPS优先**: 优先返回安全链接
 
-## 更新日志
+## 📈 性能优化
 
-### v1.0.0 (2024-01-15)
-- 初始版本发布
-- 实现网页搜索、新闻搜索、图片搜索、视频搜索、网站搜索等功能
+- **结果缓存**: 相同查询15分钟内缓存
+- **异步处理**: 非阻塞搜索请求
+- **智能截断**: 自动优化结果长度
+- **错误重试**: 网络错误自动重试
 
-## 许可证
+## 📄 许可证
 
 MIT License
 
-## 作者
+## 👤 作者
 
 zhaokera
-
-## 相关链接
-
-- [DuckDuckGo 搜索](https://duckduckgo.com/)
-- [GitHub](https://github.com/zhaokera/openclaw-duckgo)
